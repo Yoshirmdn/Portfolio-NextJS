@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Profile {
+  id        Int      @id @default(1)
+  name      String
+  role      String
+  tagline   String
+  location  String
+  coords    String
+  timezone  String
+  email     String
+  reel      String
+  statement String
+  bio       String[]
+  services  String[]
+  keywords  String[]
+  socials   Json
+  updatedAt DateTime @updatedAt
+}
+
+model Work {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  category  String
+  year      String
+  client    String
+  role      String
+  cover     String
+  summary   String
+  tags      String[]
+  story     Json
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Experiment {
+  id        String   @id @default(cuid())
+  title     String
+  year      String
+  tool      String
+  cover     String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,7 @@
+:root {
+  --ease: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 0.35s;
+  --t-base: 0.6s;
+  --t-slow: 1s;
+}

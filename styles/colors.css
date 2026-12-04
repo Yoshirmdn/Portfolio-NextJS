@@ -1,0 +1,11 @@
+:root {
+  --bg: #ebeae4;
+  --fg: #090909;
+  --muted: #7a7972;
+  --line: rgba(9, 9, 9, 0.18);
+  --accent: #ff4d1c;
+
+  --bg-invert: #090909;
+  --fg-invert: #ebeae4;
+  --line-invert: rgba(235, 234, 228, 0.22);
+}
