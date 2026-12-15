@@ -1,7 +1,13 @@
 "use client";
+import { useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import LiveClock from "@/components/elements/LiveClock";
+
+gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const nav = [
   { href: "/", label: "Home" },
@@ -14,8 +20,33 @@ type Props = { location: string; coords: string; timezone: string };
 
 export default function Header({ location, coords, timezone }: Props) {
   const pathname = usePathname();
+  const root = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      let hidden = false;
+      const st = ScrollTrigger.create({
+        start: 0,
+        end: "max",
+        onUpdate: (self) => {
+          const shouldHide = self.direction === 1 && self.scroll() > 200;
+          if (shouldHide === hidden) return;
+          hidden = shouldHide;
+          gsap.to(root.current, {
+            yPercent: hidden ? -130 : 0,
+            duration: 0.6,
+            ease: "power3.out",
+            overwrite: true,
+          });
+        },
+      });
+      return () => st.kill();
+    },
+    { scope: root },
+  );
+
   return (
-    <header className="header">
+    <header ref={root} className="header">
       <div className="mono-label header__loc">
         <div>{location}</div>
         <div>{coords}</div>

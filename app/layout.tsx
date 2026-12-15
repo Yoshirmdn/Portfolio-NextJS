@@ -1,4 +1,3 @@
-// src/app/layout.tsx
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Anton, Manrope } from "next/font/google";
@@ -7,11 +6,11 @@ import "@/styles/motion.css";
 import "./globals.css";
 import { api } from "@/lib/api";
 import SmoothScroll from "@/components/elements/SmoothScroll";
+import Cursor from "@/components/elements/Cursor";
 import Header from "@/components/fragments/Header";
 import Footer from "@/components/fragments/Footer";
 import HideOnDashboard from "@/components/elements/HideOnDashboard";
 
-// Ganti Anton dengan Mango Grotesque via next/font/local kalau kamu punya filenya
 const display = Anton({
   weight: "400",
   subsets: ["latin"],
@@ -24,7 +23,6 @@ export const metadata: Metadata = {
   description: "Portfolio creative developer.",
 };
 
-// Header & Footer mengambil data dari /api/v1/profile, jadi dibungkus Suspense masing-masing
 async function SiteHeader() {
   const profile = await api.profile();
   return (
@@ -49,6 +47,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={`${display.variable} ${body.variable}`}>
       <body>
+        <Cursor />
         <SmoothScroll>
           <Suspense fallback={null}>
             <HideOnDashboard>
