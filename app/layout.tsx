@@ -19,7 +19,7 @@ const display = Anton({
 const body = Manrope({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata: Metadata = {
-  title: "Rio Ragil — Creative Developer",
+  title: "Rio Ragil Ramdani — Creative Developer",
   description: "Portfolio creative developer.",
 };
 
