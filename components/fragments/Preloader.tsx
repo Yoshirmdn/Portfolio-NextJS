@@ -7,9 +7,16 @@ import { isIntroDone, markIntroDone } from "@/lib/intro";
 
 gsap.registerPlugin(useGSAP);
 
-export default function Preloader({ name }: { name: string }) {
+const columns = [
+  [0, 1],
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0],
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0],
+];
+
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
+
+export default function Preloader() {
   const root = useRef<HTMLDivElement>(null);
-  const num = useRef<HTMLSpanElement>(null);
 
   useGSAP(
     () => {
@@ -18,14 +25,29 @@ export default function Preloader({ name }: { name: string }) {
         return;
       }
 
+      const strips = gsap.utils.toArray<HTMLElement>(".digit__strip");
+      const rises = gsap.utils.toArray<HTMLElement>(".digit__rise");
       const o = { v: 0 };
+
+      const place = (i: number, pos: number) =>
+        gsap.set(strips[i], { yPercent: -pos * (100 / columns[i].length) });
+
+      const render = () => {
+        const v = o.v;
+        place(0, clamp(v - 99));
+        place(1, Math.floor(v / 10) + clamp((v % 10) - 9));
+        place(2, v % 10);
+      };
+
+      render();
+      gsap.set(rises, { yPercent: 110 });
       gsap
         .timeline()
-        .from(".preloader__name .char", {
-          yPercent: 110,
-          duration: motion.duration.base,
+        .to(rises, {
+          yPercent: 0,
+          duration: 0.8,
           ease: motion.ease.out,
-          stagger: 0.03,
+          stagger: 0.08,
         })
         .to(
           o,
@@ -33,30 +55,17 @@ export default function Preloader({ name }: { name: string }) {
             v: 100,
             duration: motion.preloader.count,
             ease: "power2.inOut",
-            onUpdate: () => {
-              if (num.current)
-                num.current.textContent = String(Math.round(o.v)).padStart(
-                  3,
-                  "0",
-                );
-            },
+            onUpdate: render,
           },
-          0,
+          "+=0.1",
         )
-        .to(".preloader__num, .preloader__name", {
-          opacity: 0,
-          y: -30,
-          duration: 0.4,
-          ease: "power2.in",
-        })
+        .to({}, { duration: 0.3 })
         .to(root.current, {
           yPercent: -100,
-          borderBottomLeftRadius: "50% 8vw",
-          borderBottomRightRadius: "50% 8vw",
           duration: 1.1,
           ease: motion.ease.inOut,
         })
-        .call(markIntroDone, [], "-=0.55")
+        .call(markIntroDone, [], "-=0.5")
         .set(root.current, { display: "none" });
     },
     { scope: root },
@@ -64,16 +73,21 @@ export default function Preloader({ name }: { name: string }) {
 
   return (
     <div ref={root} className="preloader">
-      <span className="mono-label preloader__name">
-        {name.split("").map((c, i) => (
-          <span className="char-mask" key={i}>
-            <span className="char">{c === " " ? "\u00A0" : c}</span>
+      <div className="preloader__count display" aria-label="Loading">
+        {columns.map((cells, i) => (
+          <span className="digit" key={i} aria-hidden>
+            <span className="digit__rise">
+              <span className="digit__strip">
+                {cells.map((c, j) => (
+                  <span className="digit__cell" key={j}>
+                    {c}
+                  </span>
+                ))}
+              </span>
+            </span>
           </span>
         ))}
-      </span>
-      <span ref={num} className="display preloader__num">
-        000
-      </span>
+      </div>
     </div>
   );
 }

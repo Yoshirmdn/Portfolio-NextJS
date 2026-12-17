@@ -3,10 +3,11 @@ import { useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Draggable } from "gsap/Draggable";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "@/config/motion";
 import { Experiment } from "@/lib/types";
 
-gsap.registerPlugin(useGSAP, Draggable);
+gsap.registerPlugin(useGSAP, Draggable, ScrollTrigger);
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -14,13 +15,13 @@ export default function BreakSlider({ items }: { items: Experiment[] }) {
   const root = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLUListElement>(null);
-  const draggable = useRef<Draggable | null>(null);
   const [index, setIndex] = useState(0);
   const indexRef = useRef(0);
 
   const metrics = () => {
     const t = track.current!;
-    const card = t.children[0] as HTMLElement;
+    const card = t.children[0] as HTMLElement | undefined;
+    if (!card) return { step: 1, minX: 0 };
     const gap = parseFloat(getComputedStyle(t).columnGap) || 0;
     const step = card.getBoundingClientRect().width + gap;
     const minX = -Math.max(0, t.scrollWidth - viewport.current!.clientWidth);
@@ -42,6 +43,8 @@ export default function BreakSlider({ items }: { items: Experiment[] }) {
 
   useGSAP(
     () => {
+      if (items.length === 0) return;
+
       const sync = (x: number) => {
         const { step } = metrics();
         const n = gsap.utils.clamp(0, items.length - 1, Math.round(-x / step));
@@ -64,7 +67,6 @@ export default function BreakSlider({ items }: { items: Experiment[] }) {
           goTo(Math.round(-this.x / metrics().step));
         },
       });
-      draggable.current = d;
 
       const onResize = () => d.applyBounds({ minX: metrics().minX, maxX: 0 });
       window.addEventListener("resize", onResize);

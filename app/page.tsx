@@ -16,9 +16,9 @@ async function HomeContent() {
 
   return (
     <>
-      <Preloader name={profile.name} />
+      <Preloader />
       <Hero profile={profile} />
-      <Statement profile={profile} />
+      <Statement />
       <FeaturedWorks works={works} />
       <BreakSection items={experiments} />
     </>
